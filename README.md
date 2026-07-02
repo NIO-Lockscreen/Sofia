@@ -3,7 +3,28 @@
 A small iPad-friendly Norwegian learning game for words, first letters,
 sounding-out reading, and spelling.
 
-## Newest update: short words first + streak shield
+## Newest update: dopamine layer — combo sounds, hype pops, auto-parties
+
+- **Combo note ladder:** every consecutive correct answer now plays a *higher*
+  arpeggio (a pentatonic root that climbs with the streak, with a bass layer
+  joining at 3 and a sparkle at 5), so a run of right answers literally sounds
+  like climbing. Before, every correct answer played the same fixed chime.
+- **Hype word pops:** correct answers from streak 2 up pop an escalating
+  gradient word over the board — «Bra!» → «Super!» → «Rått!» → «SIZZLE! 🔥» →
+  … → «LESEHELT! 👑», and «N på rad! 🔥» past ten. Milestone pops render extra
+  large.
+- **Automatic milestone parties:** reaching a streak of 5, 10, 15 … now fires
+  the full fanfare + rising-flames eruption *by itself* — she no longer has to
+  know to tap the fire pill (tapping it still works for an encore).
+- **+🔥 float & scaled confetti:** every streak gain floats a small «+🔥» up
+  from the flame pill, and confetti volume/duration grow with the streak.
+- **Gentler failure audio:** the long descending sawtooth «sad trombone» on a
+  lost streak is now a short soft three-note dip, and the shield save gained a
+  magical sparkle tail. Mistakes should feel like «oops», not punishment.
+- All of it respects `prefers-reduced-motion` (pops, floats, flames and
+  confetti are skipped; the games still flow).
+
+## Previous update: short words first + streak shield
 
 - **Short words first (word-length gating):** the reading/decoding modes
   (Emoji ordvalg, Les ordet, Emoji-staving, Lytt og finn, Bokstavdetektiv)

@@ -293,6 +293,23 @@ test("reading modes start with short words and unlock longer ones with progress"
   expect(after.progress).toBe(0);
 });
 
+test("streak combos pop hype words and a 5-streak erupts flames on its own", async ({ page }) => {
+  await page.locator("#nameDialogSkip").click();
+  await page.locator(".mode-card[data-mode='missing']").click();
+  // Answer correctly four times, then land the fifth — the milestone must fire
+  // automatically, without tapping the streak pill.
+  await page.evaluate(() => {
+    const right = () => missingGame.choices.find((c) => c.ch === missingGame.target[missingGame.gapIndex]);
+    for (let i = 0; i < 4; i++) {
+      onMissingChoice(right().id);
+      startMissingRound(false);
+    }
+    onMissingChoice(right().id);
+  });
+  await expect(page.locator(".combo-pop.mega")).toHaveText(/SIZZLE/);
+  await expect(page.locator(".flame-rising").first()).toBeVisible();
+});
+
 test("parental gate guards the adult menu", async ({ page }) => {
   await page.locator("#nameDialogSkip").click();
   await page.locator("#adultBtn").click();
