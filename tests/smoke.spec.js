@@ -8,9 +8,9 @@ test.beforeEach(async ({ page }) => {
   await page.goto(appUrl);
 });
 
-test("loads with the right title and all six game modes", async ({ page }) => {
+test("loads with the right title and all eight game modes", async ({ page }) => {
   await expect(page).toHaveTitle(/MiniMemory/);
-  await expect(page.locator("#modeGrid .mode-card")).toHaveCount(6);
+  await expect(page.locator("#modeGrid .mode-card")).toHaveCount(8);
 });
 
 test("first boot shows the optional name dialog and lets you skip it", async ({ page }) => {
@@ -135,6 +135,89 @@ test("a streak of ten arms the fire-pill super celebration once", async ({ page 
     return { firstFired };
   });
   expect(afterPress.firstFired).toBe(true);
+});
+
+test("listen mode (Lytt og finn) speaks a word and can be completed", async ({ page }) => {
+  await page.locator("#nameDialogSkip").click();
+  await page.locator(".mode-card[data-mode='listen']").click();
+  // The clue is a big replay-speaker button plus written word choices.
+  await expect(page.locator(".listen-speak-btn")).toBeVisible();
+  await expect(page.locator(".listen-board .emojiword-choice")).not.toHaveCount(0);
+  const correctId = await page.evaluate(() => listenGame.item.id);
+  await page.evaluate((id) => {
+    const choice = listenGame.choices.find((c) => c.item.id === id);
+    onListenChoice(choice.id);
+  }, correctId);
+  await expect(page.locator("#message")).toContainText("Riktig");
+});
+
+test("listen mode falls back to an emoji clue when sound is off", async ({ page }) => {
+  await page.locator("#nameDialogSkip").click();
+  await page.locator(".mode-card[data-mode='listen']").click();
+  await page.locator("#soundToggle").evaluate((el) => el.click());
+  await expect(page.locator(".listen-emoji")).toBeVisible();
+  await expect(page.locator(".listen-speak-btn")).toHaveCount(0);
+});
+
+test("missing-letter mode (Bokstavdetektiv) shows a gap and can be completed", async ({ page }) => {
+  await page.locator("#nameDialogSkip").click();
+  await page.locator(".mode-card[data-mode='missing']").click();
+  await expect(page.locator(".missing-slot")).toBeVisible();
+  await expect(page.locator(".missing-bank .letter-choice")).not.toHaveCount(0);
+  // A wrong letter resets the streak; the right letter completes the round.
+  const result = await page.evaluate(() => {
+    const expected = missingGame.target[missingGame.gapIndex];
+    const wrong = missingGame.choices.find((c) => c.ch !== expected);
+    if (wrong) onMissingChoice(wrong.id);
+    const streakAfterWrong = state.missingStreak;
+    const right = missingGame.choices.find((c) => c.ch === expected);
+    onMissingChoice(right.id);
+    return { streakAfterWrong, streakAfterRight: state.missingStreak };
+  });
+  expect(result.streakAfterWrong).toBe(0);
+  expect(result.streakAfterRight).toBe(1);
+  await expect(page.locator("#message")).toContainText("Riktig");
+  // The gap is filled with the revealed letter.
+  await expect(page.locator(".missing-slot")).toHaveCount(0);
+});
+
+test("double-tap on buttons and pills never toggles fullscreen", async ({ page }) => {
+  await page.locator("#nameDialogSkip").click();
+  await page.evaluate(() => {
+    window.__fsCalls = 0;
+    window.toggleFullscreen = () => {
+      window.__fsCalls++;
+    };
+  });
+  await page.locator(".mode-card[data-mode='word']").dblclick();
+  await page.locator("#roundsPill").dblclick();
+  expect(await page.evaluate(() => window.__fsCalls)).toBe(0);
+  // The background (non-interactive) still toggles.
+  await page.locator(".footer-note").dblclick();
+  expect(await page.evaluate(() => window.__fsCalls)).toBe(1);
+});
+
+test("fullscreen input lock covers every text field, including the name dialog", async ({ page }) => {
+  await page.locator("#nameDialogSkip").click();
+  const locked = await page.evaluate(() => {
+    setTextInputsLocked(true);
+    return {
+      name: els.nameDialogInput.disabled,
+      child: els.childNameInput.disabled,
+      spelling: els.spellingWordInput.disabled,
+      soundToggle: els.soundToggle.disabled,
+    };
+  });
+  expect(locked.name).toBe(true);
+  expect(locked.child).toBe(true);
+  expect(locked.spelling).toBe(true);
+  // The setting switches must stay usable in fullscreen.
+  expect(locked.soundToggle).toBe(false);
+  const unlocked = await page.evaluate(() => {
+    setTextInputsLocked(false);
+    return els.nameDialogInput.disabled || els.childNameInput.disabled || els.spellingWordInput.disabled;
+  });
+  expect(unlocked).toBe(false);
 });
 
 test("parental gate guards the adult menu", async ({ page }) => {

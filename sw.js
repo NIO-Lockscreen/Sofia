@@ -1,9 +1,23 @@
 /* MiniMemory service worker – offline support.
    Bump CACHE when shipping changes so clients pick up the new version. */
-const CACHE = "minimemory-v4";
+const CACHE = "minimemory-v5";
 const CORE_ASSETS = [
   "/",
   "/index.html",
+  "/styles.css",
+  "/js/data.js",
+  "/js/state.js",
+  "/js/speech.js",
+  "/js/feedback.js",
+  "/js/spelling.js",
+  "/js/emojiword.js",
+  "/js/blend.js",
+  "/js/listen.js",
+  "/js/missing.js",
+  "/js/memory.js",
+  "/js/ui.js",
+  "/js/fullscreen.js",
+  "/js/main.js",
   "/manifest.webmanifest",
   "/icon.svg",
 ];

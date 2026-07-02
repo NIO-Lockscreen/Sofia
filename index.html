@@ -26,6 +26,8 @@
         <div class="field spelling-only" id="spellingDifficultyField"><label>Staving: ekstra bokstaver</label><div class="segmented" id="spellingDifficultyButtons"></div></div>
         <div class="field emojiword-only" id="emojiWordDistractorField"><label>Emoji ordvalg: distraksjoner</label><div class="segmented" id="emojiWordDistractorButtons"></div></div>
         <div class="field blend-only" id="blendDistractorField"><label>Les ordet: bilder å velge mellom</label><div class="segmented" id="blendDistractorButtons"></div></div>
+        <div class="field listen-only" id="listenDistractorField"><label>Lytt og finn: ord å velge mellom</label><div class="segmented" id="listenDistractorButtons"></div></div>
+        <div class="field missing-only" id="missingDistractorField"><label>Bokstavdetektiv: ekstra bokstaver</label><div class="segmented" id="missingDistractorButtons"></div></div>
         <div class="field"><label>Hjelp</label><div class="switch-row"><span>Les ord høyt</span><label class="switch" aria-label="Les ord høyt"><input type="checkbox" id="soundToggle" checked /><span class="slider"></span></label></div><div class="switch-row"><span>Lett modus<small style="display:block;font-weight:700;color:var(--muted);font-size:12px;margin-top:2px">Neste bokstav i rødt</small></span><label class="switch" aria-label="Lett modus"><input type="checkbox" id="easyModeToggle" checked /><span class="slider"></span></label></div></div>
         <div class="switch-row"><span>Store bokstaver<small style="display:block;font-weight:700;color:var(--muted);font-size:12px;margin-top:2px">ABC ↔ Abc</small></span><label class="switch" aria-label="Store bokstaver"><input type="checkbox" id="uppercaseToggle" checked /><span class="slider"></span></label></div>
       </div>
@@ -35,7 +37,7 @@
       <div class="board" id="board"></div>
     </section>
     <section class="panel adult-panel" id="adultPanel"><h2>Voksenmeny</h2><div class="tts-hint" id="ttsHint">Tips: Fant ingen norsk stemme på enheten. Installer den under Innstillinger → Tilgjengelighet → Talt innhold → Stemmer → Norsk for riktig uttale.</div><div class="field parent-only" style="margin-bottom:14px;"><label for="childNameInput">Barnets navn</label><input class="text-input" id="childNameInput" type="text" placeholder="Barnets navn" autocomplete="off" autocapitalize="words" maxlength="24" /></div><div class="spelling-parent parent-only"><h3>Stavelek</h3><div class="field"><label for="spellingWordInput">Skriv et ord barnet skal stave</label><input class="text-input" id="spellingWordInput" type="text" value="SOL" autocomplete="off" autocapitalize="characters" inputmode="text" /></div><div class="parent-actions"><button class="btn good small" id="useSpellingWordBtn" type="button">Bruk ordet</button><button class="btn secondary small" id="randomSpellingWordBtn" type="button">Tilfeldig lagret ord</button></div><div class="stored-word-list" id="storedSpellWordList"></div></div><p style="margin:0;color:var(--muted);font-weight:800;line-height:1.45;">Laget for iPad: store kort, normal scrolling, ingen tidspress og positiv feedback. Start lett med 3 par, og øk når hun mestrer det. I fullskjerm skjules alle skrivefelt slik at barnet ikke får tekst-input-varsel.</p><div class="privacy-note">🔒 Alt lagres lokalt på enheten. Ingenting sendes til internett – ingen sporing, ingen konto.</div><div class="word-list" id="wordList"></div><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;"><button class="btn secondary small" id="resetProgressBtn" type="button">Nullstill runder</button><button class="btn secondary small" id="fullscreenBtn" type="button">Fullskjerm</button></div></section>
-    <div class="footer-note">Tips: Dobbelttrykk hvor som helst for å gå inn/ut av fullskjerm. På iPad kan du bruke Del-knappen → Legg til på Hjem-skjerm.</div>
+    <div class="footer-note">Tips: Dobbelttrykk på bakgrunnen (utenom knapper og kort) for å gå inn/ut av fullskjerm. På iPad kan du bruke Del-knappen → Legg til på Hjem-skjerm.</div>
   </main>
   <div class="complete-overlay" id="completeOverlay"><div class="complete-card"><div class="complete-emoji">🎉</div><h2>Kjempebra!</h2><p id="completeText">Du fant alle parene.</p><div class="stars" aria-hidden="true">⭐ ⭐ ⭐</div><button class="btn good" id="nextRoundBtn" type="button">Spill igjen</button></div></div>
   <div class="dialog-overlay" id="nameDialog" role="dialog" aria-modal="true" aria-labelledby="nameDialogTitle">
@@ -69,6 +71,8 @@
   <script src="js/spelling.js"></script>
   <script src="js/emojiword.js"></script>
   <script src="js/blend.js"></script>
+  <script src="js/listen.js"></script>
+  <script src="js/missing.js"></script>
   <script src="js/memory.js"></script>
   <script src="js/ui.js"></script>
   <script src="js/fullscreen.js"></script>

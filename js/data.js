@@ -49,9 +49,11 @@
       {id:"letter",emoji:"s",title:"Første lyd",desc:"Bilde/ord + startbokstav",helper:"Finn bokstaven ordet starter med."},
       {id:"blend",emoji:"s‑o‑l 📖",title:"Les ordet",desc:"Lyd bokstavene sammen",helper:"Trykk hver bokstav, lyd dem sammen, og velg riktig bilde."},
       {id:"spell",emoji:"A B C",title:"Stavelek",desc:"Bygg ord med bokstaver",helper:"Trykk bokstavene i riktig rekkefølge."},
-      {id:"emojiSpell",emoji:"☀️ _ _ _",title:"Emoji-staving",desc:"Emoji + tomme felt",helper:"Se på emojien og stav ordet."}
+      {id:"emojiSpell",emoji:"☀️ _ _ _",title:"Emoji-staving",desc:"Emoji + tomme felt",helper:"Se på emojien og stav ordet."},
+      {id:"listen",emoji:"👂 🔊",title:"Lytt og finn",desc:"Hør ordet og finn det skrevet",helper:"Trykk høyttaleren og velg ordet du hører."},
+      {id:"missing",emoji:"S_L ✏️",title:"Bokstavdetektiv",desc:"Finn bokstaven som mangler",helper:"Hvilken bokstav mangler i ordet?"}
     ];
-    const defaultState={mode:"word",pairs:3,sound:true,easyMode:true,uppercase:true,rounds:0,childName:"",onboarded:false,spellingDifficulty:3,spellingWord:"SOL",emojiSpellingWord:"SOL",spellingWords:[...SPELLING_ONLY_WORDS,...WORDS.map(w=>displayWord(w.word))],deletedSpellingWords:[],spellingStreak:0,spellingBestStreak:0,emojiSpellingQueue:[],spellingWordQueue:[],emojiWordQueue:[],emojiWordDistractors:3,emojiWordStreak:0,spellingPraiseAt:0,emojiWordPraiseAt:0,blendStreak:0,blendPraiseAt:0,blendQueue:[],blendDistractors:2,blendSuperFired:false};
+    const defaultState={mode:"word",pairs:3,sound:true,easyMode:true,uppercase:true,rounds:0,childName:"",onboarded:false,spellingDifficulty:3,spellingWord:"SOL",emojiSpellingWord:"SOL",spellingWords:[...SPELLING_ONLY_WORDS,...WORDS.map(w=>displayWord(w.word))],deletedSpellingWords:[],spellingStreak:0,spellingBestStreak:0,emojiSpellingQueue:[],spellingWordQueue:[],emojiWordQueue:[],emojiWordDistractors:3,emojiWordStreak:0,spellingPraiseAt:0,emojiWordPraiseAt:0,blendStreak:0,blendPraiseAt:0,blendQueue:[],blendDistractors:2,blendSuperFired:false,listenStreak:0,listenPraiseAt:0,listenQueue:[],listenDistractors:3,missingStreak:0,missingPraiseAt:0,missingQueue:[],missingDistractors:3};
     const storageKey="miniMemoryLearningState_v9";
     const legacyStateKeyRe=/^miniMemoryLearningState_v(\d+)$/;
     function shuffle(list){const copy=[...list];for(let i=copy.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[copy[i],copy[j]]=[copy[j],copy[i]]}return copy}

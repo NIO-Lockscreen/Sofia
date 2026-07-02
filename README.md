@@ -3,6 +3,42 @@
 A small iPad-friendly Norwegian learning game for words, first letters,
 sounding-out reading, and spelling.
 
+## Newest update: two new modes + iPad stability fixes
+
+Two new learning modes:
+
+- **Lytt og finn** (`listen`) – the app *speaks* a word and the child picks the
+  written word from 2–6 choices. This trains pure listening → reading with no
+  picture to guess from; the matching emoji is only revealed as the reward for
+  a correct pick. The replay speaker (🔊) says the word again as often as
+  needed. If sound is off (or the device has no speech synthesis), the mode
+  degrades gracefully: the emoji becomes the clue instead of the spoken word.
+- **Bokstavdetektiv** (`missing`) – a word is shown with its emoji but **one
+  letter is missing** (e.g. `K _ T T` 🐱), and the child picks the missing
+  letter from a bank of 2–9 letters. This trains encoding/writing: hearing
+  which sound is missing and mapping it to a letter. Tapping the emoji says the
+  word slowly (never letter-by-letter — that would give the answer away);
+  tapping the visible letters plays their sounds. The number of extra wrong
+  letters (+1/+3/+5/+8) is configurable, and both modes have the same
+  fire-streak rewards as the other games.
+
+Two iPad bugs fixed:
+
+- **Accidental resizing while playing:** double-tap-to-fullscreen used to fire
+  on *any* double tap, so a fast-tapping child mashing cards/letters constantly
+  toggled fullscreen and "resized" the app mid-game. Double-tap now only
+  toggles fullscreen on the background — never on buttons, cards, pills,
+  dialogs or inputs. Pinch/multi-touch zoom is also blocked harder
+  (multi-touch `touchmove` + gesture events are cancelled, and
+  `touch-action: manipulation` is set on the root).
+- **«Did you try to use the keyboard?» prompt in fullscreen:** iPadOS shows
+  this game-breaking banner whenever a text field gains focus in fullscreen.
+  Every text input (including the first-boot name dialog input, which was
+  previously missed) is now disabled while in fullscreen, open dialogs are
+  closed when entering fullscreen, the onboarding dialog never auto-focuses in
+  fullscreen, and a `pointerdown` guard prevents the focus from ever happening
+  (the old `focusin` blur ran *after* focus — too late to stop the banner).
+
 ## Deploy on Vercel
 
 1. Upload these files to a GitHub repo.
@@ -28,6 +64,8 @@ easy to find and edit:
   - `spelling.js` – Stavelek + Emoji-staving modes
   - `emojiword.js` – Emoji ordvalg mode
   - `blend.js` – **Les ordet** (sounding-out reading) mode
+  - `listen.js` – **Lytt og finn** (hear the word, find it written) mode
+  - `missing.js` – **Bokstavdetektiv** (find the missing letter) mode
   - `memory.js` – classic memory-pairs modes
   - `ui.js` – board/controls rendering, status, round orchestration
   - `fullscreen.js` – fullscreen + input locking
