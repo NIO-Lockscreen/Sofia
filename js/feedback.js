@@ -14,6 +14,15 @@
     // pill is pressed at a streak of 10. A double fanfare, lots of confetti and
     // a screen-filling shower of big rising flames.
     function showSuperFire(){ensureAudioContext();playStreakFanfare();setTimeout(playStreakFanfare,560);makeConfetti(90,2800);if(!prefersReducedMotion()){for(let i=0;i<90;i++){const flame=document.createElement("span");flame.textContent="🔥";flame.className="flame-rising";const x=Math.random()*window.innerWidth;const drift=(Math.random()-.5)*340;const rot=(Math.random()-.5)*460;const delay=Math.random()*.7;const size=Math.round(40+Math.random()*72);flame.style.cssText=`left:${x}px;top:${window.innerHeight*0.92}px;font-size:${size}px;--drift:${drift}px;--rot:${rot}deg;animation-delay:${delay}s`;document.body.appendChild(flame);setTimeout(()=>flame.remove(),2600)}}const name=(state.childName||"").trim();setTimeout(()=>speakPayload({text:`Ti på rad! Du er en lesehelt${name?`, ${name}`:""}!`,rate:.92,pitch:1.18},false),420)}
+    // Streak shield: the first wrong answer in a round is forgiven so a single
+    // slip doesn't wipe the streak (and the courage) of a five-year-old. One
+    // per round; only meaningful when there is a streak to protect.
+    function consumeStreakShield(game,streakKey){if(!game||game.shieldUsed)return false;if((Number(state[streakKey])||0)<1)return false;game.shieldUsed=true;return true}
+    function playShieldSound(){playTone(660,.09,"triangle",.05,0);playTone(880,.12,"sine",.04,.08)}
+    // Progression for the word-length gate: called on every correct answer in
+    // the decoding modes. Levels up with a small celebration once enough
+    // correct answers have accumulated at the current length.
+    function addWordProgress(){const level=currentWordLevel();state.wordLevel=level;if(level>=WORD_LEVEL_MAX){saveState();return false}state.wordLevelProgress=(Number(state.wordLevelProgress)||0)+1;if(state.wordLevelProgress<WORD_LEVEL_STEP){saveState();return false}state.wordLevel=level+1;state.wordLevelProgress=0;saveState();makeConfetti(40,1800);setTimeout(()=>speakPayload({text:`Hurra! Du har låst opp ord med ${level+1} bokstaver.`,rate:.88,pitch:1.14},false),1200);return true}
     function resetSpellingStreak(){const prev=Number(state.spellingStreak)||0;state.spellingStreak=0;state.spellingPraiseAt=0;saveState();updateStatus();if(prev>=5)showFlamesFalling()}
     function addSpellingStreak(){state.spellingStreak=(Number(state.spellingStreak)||0)+1;state.spellingBestStreak=Math.max(Number(state.spellingBestStreak)||0,state.spellingStreak);saveState();return state.spellingStreak}
     function playRoundCompleteJingle(){const notes=[523.25,659.25,783.99,1046.5,783.99,1046.5];const starts=[0,.09,.18,.31,.48,.62];const durations=[.08,.08,.1,.18,.12,.24];notes.forEach((note,i)=>{playTone(note,durations[i],i<3?"triangle":"sine",i<3?.05:.04,starts[i]);if(i>=3)playTone(note/2,durations[i]+.02,"triangle",.018,starts[i])});playClapBurst(.08);playClapBurst(.28);playClapBurst(.54)}

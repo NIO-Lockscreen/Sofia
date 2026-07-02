@@ -53,7 +53,7 @@
       {id:"listen",emoji:"👂 🔊",title:"Lytt og finn",desc:"Hør ordet og finn det skrevet",helper:"Trykk høyttaleren og velg ordet du hører."},
       {id:"missing",emoji:"S_L ✏️",title:"Bokstavdetektiv",desc:"Finn bokstaven som mangler",helper:"Hvilken bokstav mangler i ordet?"}
     ];
-    const defaultState={mode:"word",pairs:3,sound:true,easyMode:true,uppercase:true,rounds:0,childName:"",onboarded:false,spellingDifficulty:3,spellingWord:"SOL",emojiSpellingWord:"SOL",spellingWords:[...SPELLING_ONLY_WORDS,...WORDS.map(w=>displayWord(w.word))],deletedSpellingWords:[],spellingStreak:0,spellingBestStreak:0,emojiSpellingQueue:[],spellingWordQueue:[],emojiWordQueue:[],emojiWordDistractors:3,emojiWordStreak:0,spellingPraiseAt:0,emojiWordPraiseAt:0,blendStreak:0,blendPraiseAt:0,blendQueue:[],blendDistractors:2,blendSuperFired:false,listenStreak:0,listenPraiseAt:0,listenQueue:[],listenDistractors:3,missingStreak:0,missingPraiseAt:0,missingQueue:[],missingDistractors:3};
+    const defaultState={mode:"word",pairs:3,sound:true,easyMode:true,uppercase:true,rounds:0,childName:"",onboarded:false,spellingDifficulty:3,spellingWord:"SOL",emojiSpellingWord:"SOL",spellingWords:[...SPELLING_ONLY_WORDS,...WORDS.map(w=>displayWord(w.word))],deletedSpellingWords:[],spellingStreak:0,spellingBestStreak:0,emojiSpellingQueue:[],spellingWordQueue:[],emojiWordQueue:[],emojiWordDistractors:3,emojiWordStreak:0,spellingPraiseAt:0,emojiWordPraiseAt:0,blendStreak:0,blendPraiseAt:0,blendQueue:[],blendDistractors:2,blendSuperFired:false,listenStreak:0,listenPraiseAt:0,listenQueue:[],listenDistractors:3,missingStreak:0,missingPraiseAt:0,missingQueue:[],missingDistractors:3,wordLevel:3,wordLevelProgress:0};
     const storageKey="miniMemoryLearningState_v9";
     const legacyStateKeyRe=/^miniMemoryLearningState_v(\d+)$/;
     function shuffle(list){const copy=[...list];for(let i=copy.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[copy[i],copy[j]]=[copy[j],copy[i]]}return copy}
@@ -63,3 +63,11 @@
     const SPELL_ALPHABET="ABCDEFGHIJKLMNOPQRSTUVWXYZÆØÅ".split("");
     const LETTER_SOUND_TEXT={A:"a",B:"b",C:"s",D:"d",E:"e",F:"f",G:"g",H:"h",I:"i",J:"j",K:"k",L:"l",M:"m",N:"n",O:"o",P:"p",Q:"k",R:"r",S:"s",T:"t",U:"u",V:"v",W:"v",X:"ks",Y:"y",Z:"s",Æ:"æ",Ø:"ø",Å:"å"};
     function normalizeSpellingWord(word){return displayWord(String(word||"").trim().replace(/\s+/g,"").replace(/[^A-ZÆØÅ]/gi,""))}
+    // Word-length gating: the reading/decoding modes only serve words up to
+    // state.wordLevel letters (starting at 3), so she is solid on short words
+    // before longer ones appear. Each correct answer in those modes adds
+    // progress; WORD_LEVEL_STEP correct answers unlock the next length. The
+    // parent-driven Stavelek word list is deliberately not gated.
+    const WORD_LEVEL_MIN=3,WORD_LEVEL_MAX=6,WORD_LEVEL_STEP=5;
+    function currentWordLevel(){return Math.max(WORD_LEVEL_MIN,Math.min(WORD_LEVEL_MAX,Number(state.wordLevel)||WORD_LEVEL_MIN))}
+    function unlockedWords(items){const level=currentWordLevel();const filtered=items.filter(w=>normalizeSpellingWord(w.word).length<=level);return filtered.length?filtered:items}

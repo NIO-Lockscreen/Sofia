@@ -3,7 +3,27 @@
 A small iPad-friendly Norwegian learning game for words, first letters,
 sounding-out reading, and spelling.
 
-## Newest update: two new modes + iPad stability fixes
+## Newest update: short words first + streak shield
+
+- **Short words first (word-length gating):** the reading/decoding modes
+  (Emoji ordvalg, Les ordet, Emoji-staving, Lytt og finn, Bokstavdetektiv)
+  start by serving only words of up to **3 letters**. Every correct answer in
+  those modes adds progress, and every 5 correct answers unlock the next word
+  length (4, then 5, then 6) with a confetti + spoken «Hurra! Du har låst opp
+  ord med N bokstaver» celebration. Both target words *and* word-choice
+  distractors respect the gate. The parent-driven **Stavelek** word list is
+  deliberately not gated, and «Nullstill runder» in the Voksenmeny also resets
+  the level back to 3.
+- **Streak shield:** the first wrong answer in a round no longer wipes the
+  streak. A 🛡️ shows next to the flames while the shield is available; one
+  slip consumes it with a gentle rising chime and a «Skjoldet reddet
+  streaken» message instead of the sad sound and falling flames. A second
+  mistake in the same round resets the streak as before, and the shield
+  re-arms on every new round. Works in all five streak modes.
+- Fixed a console error on reload: `speechSynthesis.onvoiceschanged` could
+  fire before `main.js` had defined `updateTtsHint`.
+
+## Previous update: two new modes + iPad stability fixes
 
 Two new learning modes:
 

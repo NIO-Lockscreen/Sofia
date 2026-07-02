@@ -220,6 +220,79 @@ test("fullscreen input lock covers every text field, including the name dialog",
   expect(unlocked).toBe(false);
 });
 
+test("the streak shield forgives exactly one wrong answer per round", async ({ page }) => {
+  await page.locator("#nameDialogSkip").click();
+  await page.locator(".mode-card[data-mode='missing']").click();
+  const result = await page.evaluate(() => {
+    // Earn a streak of 1, then miss twice in the next round.
+    const right = () => missingGame.choices.find((c) => c.ch === missingGame.target[missingGame.gapIndex]);
+    onMissingChoice(right().id);
+    startMissingRound(false);
+    const wrongs = missingGame.choices.filter((c) => c.ch !== missingGame.target[missingGame.gapIndex]);
+    onMissingChoice(wrongs[0].id);
+    const afterFirstWrong = state.missingStreak;
+    const shieldShown = els.movesPill.textContent.includes("🛡️");
+    onMissingChoice(wrongs[1].id);
+    return { afterFirstWrong, afterSecondWrong: state.missingStreak, shieldShown };
+  });
+  // The shield absorbs the first miss; the second miss resets the streak.
+  expect(result.afterFirstWrong).toBe(1);
+  expect(result.afterSecondWrong).toBe(0);
+  // Once used, the shield icon disappears from the flame pill.
+  expect(result.shieldShown).toBe(false);
+});
+
+test("the spelling shield saves the streak once, then a new round restores it", async ({ page }) => {
+  await page.locator("#nameDialogSkip").click();
+  await page.locator(".mode-card[data-mode='spell']").click();
+  const result = await page.evaluate(() => {
+    startSpellingRound(false, true);
+    const clickRight = () => {
+      const next = spellingGame.target[spellingGame.filled.length];
+      const c = spellingGame.choices.find((ch) => !ch.used && ch.ch.toUpperCase() === next);
+      onLetterChoice(c.id);
+    };
+    while (!spellingGame.complete) clickRight();
+    const streakAfterWin = state.spellingStreak;
+    startSpellingRound(false, true);
+    const wrongs = spellingGame.choices.filter((c) => c.ch.toUpperCase() !== spellingGame.target[0]);
+    onLetterChoice(wrongs[0].id);
+    const afterFirstWrong = state.spellingStreak;
+    onLetterChoice(wrongs[1].id);
+    return { streakAfterWin, afterFirstWrong, afterSecondWrong: state.spellingStreak };
+  });
+  expect(result.streakAfterWin).toBe(1);
+  expect(result.afterFirstWrong).toBe(1);
+  expect(result.afterSecondWrong).toBe(0);
+});
+
+test("reading modes start with short words and unlock longer ones with progress", async ({ page }) => {
+  await page.locator("#nameDialogSkip").click();
+  await page.locator(".mode-card[data-mode='listen']").click();
+  // A fresh install serves only words of up to 3 letters — targets and choices.
+  const gated = await page.evaluate(() => {
+    const servedLens = [];
+    for (let i = 0; i < 30; i++) servedLens.push(normalizeSpellingWord(chooseListenItem().word).length);
+    startListenRound(false);
+    const choiceLens = listenGame.choices.map((c) => normalizeSpellingWord(c.item.word).length);
+    return { level: state.wordLevel, maxServed: Math.max(...servedLens), maxChoice: Math.max(...choiceLens) };
+  });
+  expect(gated.level).toBe(3);
+  expect(gated.maxServed).toBeLessThanOrEqual(3);
+  expect(gated.maxChoice).toBeLessThanOrEqual(3);
+  // Five correct answers unlock 4-letter words.
+  const after = await page.evaluate(() => {
+    for (let i = 0; i < 5; i++) {
+      const correct = listenGame.choices.find((c) => c.item.id === listenGame.item.id);
+      onListenChoice(correct.id);
+      startListenRound(false);
+    }
+    return { level: state.wordLevel, progress: state.wordLevelProgress };
+  });
+  expect(after.level).toBe(4);
+  expect(after.progress).toBe(0);
+});
+
 test("parental gate guards the adult menu", async ({ page }) => {
   await page.locator("#nameDialogSkip").click();
   await page.locator("#adultBtn").click();

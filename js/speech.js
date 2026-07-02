@@ -13,7 +13,7 @@
     }
     if("speechSynthesis" in window){
       loadNorwegianVoice();
-      window.speechSynthesis.onvoiceschanged=()=>{loadNorwegianVoice();updateTtsHint()};
+      window.speechSynthesis.onvoiceschanged=()=>{loadNorwegianVoice();if(typeof updateTtsHint==="function")updateTtsHint()};
       setInterval(()=>{try{if(window.speechSynthesis.speaking)window.speechSynthesis.resume()}catch{}},6000);
     }
     function speakPayload(payload,remember=true){if(!payload)return;if(remember)lastSpeechPayload=payload;if(!state.sound||!("speechSynthesis" in window))return;const seq=++speechSeq;if(segmentTimer){clearTimeout(segmentTimer);segmentTimer=null}window.speechSynthesis.cancel();loadNorwegianVoice();if(payload.segments?.length){speakSegments(payload.segments,payload,seq);return}speakOne(payload.text||"",payload)}
