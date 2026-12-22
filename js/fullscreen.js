@@ -19,3 +19,26 @@
     // preventDefault on pointerdown blocks the focus (and thus the iPad keyboard
     // banner) before it happens; the focusin blur guard is only a fallback.
     document.addEventListener("pointerdown",event=>{const t=event.target;if(fullscreenElement()&&t?.matches?.("input,textarea,select")&&t.type!=="checkbox"&&t.type!=="radio")event.preventDefault()},true);
+
+// Prevent browser zoom at the start of a pinch, including Safari's nonstandard
+// gesture events. Leave single-finger taps and scrolling to their normal handlers.
+let multiTouchGesture=false;
+function installViewportZoomGuard(){
+  const capture={capture:true,passive:false};
+  function blockPinch(event){
+    if(event.touches?.length>1||(typeof event.scale==="number"&&event.scale!==1)){
+      multiTouchGesture=true;
+      lastTapInfo.time=0;
+      if(event.cancelable)event.preventDefault();
+    }
+  }
+  ["touchstart","touchmove"].forEach(type=>document.addEventListener(type,blockPinch,capture));
+  document.addEventListener("touchcancel",event=>{
+    lastTapInfo.time=0;
+    if(!event.touches?.length)multiTouchGesture=false;
+  },true);
+  ["gesturestart","gesturechange","gestureend"].forEach(type=>document.addEventListener(type,event=>{
+    lastTapInfo.time=0;
+    if(event.cancelable)event.preventDefault();
+  },capture));
+}
