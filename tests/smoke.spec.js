@@ -197,6 +197,49 @@ test("double-tap on buttons and pills never toggles fullscreen", async ({ page }
   expect(await page.evaluate(() => window.__fsCalls)).toBe(1);
 });
 
+test("touch zoom guard blocks pinches but permits one-finger scrolling and taps", async ({ page }) => {
+  await page.locator("#nameDialogSkip").click();
+  const result = await page.evaluate(() => {
+    window.__fsCalls = 0;
+    window.toggleFullscreen = () => window.__fsCalls++;
+    const dispatch = (type, touches, changed = touches) => {
+      const event = new Event(type, { bubbles: true, cancelable: true });
+      Object.defineProperties(event, {
+        touches: { value: touches },
+        changedTouches: { value: changed },
+      });
+      document.querySelector(".footer-note").dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    const first = { clientX: 100, clientY: 100 };
+    const second = { clientX: 140, clientY: 140 };
+    const actions = ["html", "body", "button"].map(selector =>
+      getComputedStyle(document.querySelector(selector)).touchAction
+    );
+    const oneTouchStart = dispatch("touchstart", [first]);
+    const oneTouchMove = dispatch("touchmove", [first]);
+    const pinchStart = dispatch("touchstart", [first, second]);
+    const pinchMove = dispatch("touchmove", [first, second]);
+    dispatch("touchend", [first], [second]);
+    dispatch("touchend", [], [first]);
+    const afterPinch = dispatch("touchmove", [first]);
+    const gestures = ["gesturestart", "gesturechange", "gestureend"].map(type =>
+      dispatch(type, [])
+    );
+    return { actions, oneTouchStart, oneTouchMove, pinchStart, pinchMove, afterPinch, gestures, fullscreen: window.__fsCalls };
+  });
+  expect(result.actions).toEqual(["pan-x pan-y", "pan-x pan-y", "pan-x pan-y"]);
+  expect(result.oneTouchStart).toBe(false);
+  expect(result.oneTouchMove).toBe(false);
+  expect(result.afterPinch).toBe(false);
+  expect(result.pinchStart).toBe(true);
+  expect(result.pinchMove).toBe(true);
+  expect(result.gestures).toEqual([true, true, true]);
+  expect(result.fullscreen).toBe(0);
+  await page.locator("#board .card").first().click();
+  await expect(page.locator("#movesPill")).toContainText("1");
+});
+
 test("fullscreen input lock covers every text field, including the name dialog", async ({ page }) => {
   await page.locator("#nameDialogSkip").click();
   const locked = await page.evaluate(() => {
